@@ -1,4 +1,11 @@
-export type CaseStudyId = "xtalks" | "stackadapt";
+export type CaseStudyId =
+  | "xtalks"
+  | "stackadapt"
+  | "rbc-forms"
+  | "rbc-outage-banner"
+  | "rbc-popularity"
+  | "rbc-linked-assets"
+  | "rbc-theme-audit";
 
 export type CaseStudyBlock =
   | { type: "paragraph"; text: string }

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ReactComponent as XtalksLogo } from "../assets/logos/xtalks.svg";
 import { ReactComponent as StackAdaptLogo } from "../assets/logos/stackadapt.svg";
+import { ReactComponent as RbcLogo } from "../assets/logos/rbc.svg";
 import { ReactComponent as ArrowRight } from "../assets/images/ui/arrow-right.svg";
 import { useLanguage } from "../i18n/LanguageContext";
 import type { CaseStudyBlock, CaseStudyId } from "../i18n/caseStudyTypes";
@@ -13,7 +14,19 @@ type CaseStudy = {
   // Divider colour when the tab is inactive (literal classes for Tailwind).
   tabClass: string;
   accentClass: string;
+  // Overrides the default dark-mode treatment (full-colour logos shouldn't invert).
+  logoClass?: string;
 };
+
+const RBC_SRC_URL = "https://www.advisor.rbcinsurance.com/en/";
+const rbcStudy = (id: CaseStudyId): CaseStudy => ({
+  id,
+  Logo: RbcLogo,
+  href: RBC_SRC_URL,
+  tabClass: "bg-sand text-ink hover:brightness-105",
+  accentClass: "bg-sand",
+  logoClass: "h-20 -my-2",
+});
 
 const caseStudies: CaseStudy[] = [
   {
@@ -30,6 +43,11 @@ const caseStudies: CaseStudy[] = [
     tabClass: "bg-warm text-surface hover:brightness-110",
     accentClass: "bg-warm",
   },
+  rbcStudy("rbc-forms"),
+  rbcStudy("rbc-outage-banner"),
+  rbcStudy("rbc-popularity"),
+  rbcStudy("rbc-linked-assets"),
+  rbcStudy("rbc-theme-audit"),
 ];
 
 const bodyText =
@@ -150,6 +168,7 @@ const CaseStudies = () => {
   const { t } = useLanguage();
   const [activeId, setActiveId] = useState<CaseStudyId>(caseStudies[0].id);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const tablistRef = useRef<HTMLDivElement | null>(null);
   const binderRef = useRef<HTMLDivElement | null>(null);
 
   const activeIndex = caseStudies.findIndex((study) => study.id === activeId);
@@ -160,6 +179,22 @@ const CaseStudies = () => {
     const matched = caseStudies.find((study) => study.id === hash);
     if (matched) setActiveId(matched.id);
   }, [location.hash]);
+
+  // Mobile: keep the active tab visible in the horizontally scrolling tab row.
+  // No-op on desktop, where the tabs stack vertically and never overflow.
+  useEffect(() => {
+    const list = tablistRef.current;
+    const tab = tabRefs.current[activeIndex];
+    if (!list || !tab) return;
+    const outOfView =
+      tab.offsetLeft < list.scrollLeft ||
+      tab.offsetLeft + tab.offsetWidth > list.scrollLeft + list.clientWidth;
+    if (outOfView)
+      list.scrollTo({
+        left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2,
+        behavior: "smooth",
+      });
+  }, [activeIndex]);
 
   const selectStudy = (index: number, scroll = false) => {
     const study = caseStudies[index];
@@ -195,7 +230,7 @@ const CaseStudies = () => {
       "font-urw text-sm uppercase tracking-[0.14em] fr:tracking-[0.08em] whitespace-nowrap",
       "border transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand",
       // Mobile: tabs across the top of the page
-      "px-5 py-3 rounded-t-xl border-b-0",
+      "shrink-0 px-5 py-3 rounded-t-xl border-b-0",
       // Desktop: dividers on the right edge of the page, text running vertically
       "md:px-3 md:py-6 md:rounded-tr-xl md:rounded-br-xl md:rounded-tl-none md:border-b md:border-l-0 md:[writing-mode:vertical-rl]",
       isActive
@@ -218,9 +253,10 @@ const CaseStudies = () => {
       >
         {/* Divider tabs */}
         <div
+          ref={tablistRef}
           role="tablist"
           aria-label={t.caseStudies.tabsLabel}
-          className="relative z-10 -mb-px flex gap-1 px-4 md:order-2 md:mb-0 md:-ml-px md:flex-col md:gap-2 md:px-0 md:pt-10"
+          className="relative z-10 -mb-px flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:order-2 md:mb-0 md:-ml-px md:flex-col md:gap-2 md:overflow-visible md:px-0 md:pt-10"
         >
           {caseStudies.map((s, index) => {
             const isActive = s.id === activeId;
@@ -283,7 +319,9 @@ const CaseStudies = () => {
               </div>
               <study.Logo
                 aria-label={content.client}
-                className="h-16 w-auto shrink-0 self-start dark:invert dark:brightness-150"
+                className={`w-auto shrink-0 self-start ${
+                  study.logoClass ?? "h-16 dark:invert dark:brightness-150"
+                }`}
               />
             </div>
 
@@ -352,7 +390,7 @@ const CaseStudies = () => {
                 <ArrowRight aria-hidden="true" className="ml-1 h-5 w-4" />
               </a>
 
-              <div className="flex items-center gap-4">
+              <div className="flex min-w-0 flex-wrap items-center gap-4">
                 {prevStudy && (
                   <button
                     type="button"
