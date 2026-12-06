@@ -14,7 +14,7 @@ type CaseStudy = {
   // Divider colour when the tab is inactive (literal classes for Tailwind).
   tabClass: string;
   accentClass: string;
-  // Overrides the default dark-mode treatment (full-colour logos shouldn't invert).
+  // Overrides the default logo height.
   logoClass?: string;
 };
 
@@ -23,8 +23,8 @@ const rbcStudy = (id: CaseStudyId): CaseStudy => ({
   id,
   Logo: RbcLogo,
   href: RBC_SRC_URL,
-  tabClass: "bg-sand text-ink hover:brightness-105",
-  accentClass: "bg-sand",
+  tabClass: "bg-brand text-surface hover:brightness-110",
+  accentClass: "bg-brand",
   logoClass: "h-20 -my-2",
 });
 
@@ -40,8 +40,8 @@ const caseStudies: CaseStudy[] = [
     id: "stackadapt",
     Logo: StackAdaptLogo,
     href: "https://www.stackadapt.com/",
-    tabClass: "bg-warm text-surface hover:brightness-110",
-    accentClass: "bg-warm",
+    tabClass: "bg-brand text-surface hover:brightness-110",
+    accentClass: "bg-brand",
   },
   rbcStudy("rbc-forms"),
   rbcStudy("rbc-outage-banner"),
@@ -320,8 +320,8 @@ const CaseStudies = () => {
               <study.Logo
                 aria-label={content.client}
                 className={`w-auto shrink-0 self-start ${
-                  study.logoClass ?? "h-16 dark:invert dark:brightness-150"
-                }`}
+                  study.logoClass ?? "h-16"
+                } dark:invert dark:brightness-150`}
               />
             </div>
 
